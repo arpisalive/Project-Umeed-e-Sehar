@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Our work, documented | Umeed-e-Sehar</title><meta name="description" content="Photographs and records of what Umeed-e-Sehar has actually done for children.">
+<meta property="og:title" content="Our work, documented | Umeed-e-Sehar"><meta property="og:description" content="Photographs and records of what Umeed-e-Sehar has actually done for children."><meta property="og:image" content="/assets/og-image.jpg">
+<link rel="icon" href="assets/favicon.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav"><div class="wrap nav__in">
+<a class="brand" href="index.html" aria-label="Umeed-e-Sehar home"><img src="assets/logo-mark.webp" width="271" height="300" alt=""><span>Umeed<i>-e-</i>Sehar</span></a>
+<nav aria-label="Main"><a class="hide-s" href="index.html#mission">Mission</a><a class="hide-s" href="index.html#impact">Impact</a><a href="evidence.html">Evidence</a><a class="btn btn--sm" href="index.html#donate">Donate</a></nav></div></header>
+<main id="main" class="wrap page"><div id="view"></div></main>
+<dialog id="lb" class="lb" aria-label="Photo viewer"><button class="lb__x" id="lbX" aria-label="Close">&times;</button><button class="lb__p" id="lbP" aria-label="Previous">&lsaquo;</button><figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure><button class="lb__n" id="lbN" aria-label="Next">&rsaquo;</button></dialog>
+<footer class="foot"><div class="wrap"><p class="foot__t">Better today. Better tomorrow.</p><p>&copy; <span id="year">2026</span> Umeed-e-Sehar &middot; A student-led initiative in Pakistan.</p><p id="contact"></p></div></footer>
+<script src="data/evidence.js"></script><script src="data/project.js"></script><script src="script.js"></script><script>
+(function(){
+var C=(window.evidenceData||{}).collections||[],v=document.getElementById('view');
+function e(t,a,k){var n=document.createElement(t);for(var x in a||{})x=='text'?n.textContent=a[x]:n.setAttribute(x,a[x]);(k||[]).forEach(function(c){if(c)n.appendChild(c)});return n}
+function rs(n){return 'Rs. '+Math.round(Number(n)||0).toLocaleString('en-US')}
+function fd(s){var d=new Date(s+'T00:00:00');return isNaN(d)?s:d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}
+function src(p){return p.replace(/^\//,'')}
+function img(p){return e('img',{src:src(p.src),alt:p.alt||'',loading:'lazy',decoding:'async',width:'800',height:'600'})}
+var slug=new URLSearchParams(location.search).get('c'),c=C.filter(function(x){return x.slug===slug})[0];
+C=C.slice().sort(function(a,b){return b.date.localeCompare(a.date)});
+if(c){document.title=c.title+' | Umeed-e-Sehar';
+ v.appendChild(e('a',{class:'link',href:'evidence.html',text:'\u2190 All field reports'}));
+ v.appendChild(e('h1',{class:'rv',text:c.title}));v.appendChild(e('p',{class:'meta',text:fd(c.date)}));v.appendChild(e('p',{class:'lede',text:c.summary||''}));
+ var det=Object.assign(c.amount?{'Amount spent':rs(c.amount)}:{},c.details||{}),dk=Object.keys(det);if(dk.length)v.appendChild(e('dl',{class:'facts'},dk.map(function(k){return e('div',{},[e('dt',{text:k}),e('dd',{text:det[k]})])})));
+ var ph=c.photos||[],g=e('ul',{class:'gal'});
+ ph.forEach(function(p,i){var b=e('button',{type:'button','aria-label':'Open photo '+(i+1)},[img(p)]);b.onclick=function(){open(i)};g.appendChild(e('li',{class:'rv'},[b,p.caption?e('p',{class:'cap',text:p.caption}):null]))});v.appendChild(g);
+ var dc=c.documents||[];if(dc.length){v.appendChild(e('h2',{text:'Supporting records'}));var u=e('ul',{class:'docs'});dc.forEach(function(d){u.appendChild(e('li',{},[e('a',{href:src(d.url),target:'_blank',rel:'noopener',text:d.label})]))});v.appendChild(u)}
+ var cur=0,lb=document.getElementById('lb');
+ function show(i){cur=(i+ph.length)%ph.length;var p=ph[cur],im=document.getElementById('lbImg');im.src=src(p.src);im.alt=p.alt||'';document.getElementById('lbCap').textContent=p.caption||''}
+ function open(i){show(i);lb.showModal?lb.showModal():lb.setAttribute('open','')}
+ document.getElementById('lbX').onclick=function(){lb.close()};document.getElementById('lbP').onclick=function(){show(cur-1)};document.getElementById('lbN').onclick=function(){show(cur+1)};
+ lb.addEventListener('keydown',function(k){if(k.key=='ArrowLeft')show(cur-1);if(k.key=='ArrowRight')show(cur+1)});lb.addEventListener('click',function(k){if(k.target===lb)lb.close()});
+}else{
+ v.appendChild(e('p',{class:'eyebrow rv',text:'Evidence'}));
+ v.appendChild(e('h1',{class:'rv',text:'Our work, documented.'}));
+ v.appendChild(e('p',{class:'lede rv',text:'Behind every figure is a child and a moment. Here is what we have done, shown plainly with photographs, dates and records, so you can see exactly where your trust has gone.'}));
+ if(!C.length)v.appendChild(e('p',{class:'empty rv',text:'Our first field report is on its way. We will publish it here the day it is real.'}));
+ var tot=C.reduce(function(t,x){return t+(Number(x.amount)||0)},0);
+ if(C.length&&tot)v.appendChild(e('p',{class:'sum rv',text:rs(tot)+' spent across '+C.length+(C.length==1?' project':' projects')+', each documented below.'}));
+ var gr=e('ul',{class:'cards'});
+ C.forEach(function(x,i){var cv=(x.photos||[])[0];gr.appendChild(e('li',{class:'rv',style:'--d:'+(i%3)*.08+'s'},[e('a',{href:'evidence.html?c='+encodeURIComponent(x.slug)},[cv?img(cv):e('div',{class:'ph'}),e('h2',{text:x.title}),e('p',{class:'meta',text:fd(x.date)+(x.amount?' \u00b7 '+rs(x.amount):'')}),e('p',{text:x.summary||''})])]))});
+ v.appendChild(gr);
+ v.appendChild(e('p',{class:'note rv',text:'We never publish children\u2019s names, and we share images thoughtfully to protect their dignity and privacy.'}));
+}})();
+</script></body></html>

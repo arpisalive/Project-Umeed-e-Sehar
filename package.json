@@ -1,0 +1,8 @@
+{
+  "name": "umeed-e-sehar-website",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@netlify/blobs": "^8.2.0"
+  }
+}
