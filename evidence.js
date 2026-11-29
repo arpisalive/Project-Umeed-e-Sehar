@@ -34,14 +34,14 @@
     return String(p || "").replace(/^\/+/, "");
   }
 
-  function makeImg(p, eager) {
+  function makeImg(p, eager, useThumb) {
     var attrs = {
-      src: relSrc(p.src),
+      src: relSrc(useThumb && p.thumb ? p.thumb : p.src),
       alt: p.alt || "",
       loading: eager ? "eager" : "lazy",
       decoding: "async",
-      width: String(p.width || 800),
-      height: String(p.height || 600),
+      width: String(useThumb && p.thumb ? 640 : p.width || 800),
+      height: String(useThumb && p.thumb ? 480 : p.height || 600),
     };
     if (eager) attrs.fetchpriority = "high";
     return el("img", attrs);
@@ -177,7 +177,7 @@
     var grid = el("ul", { class: "cards" });
     collections.forEach(function (x, i) {
       var cover = (x.photos || [])[0];
-      var media = el("div", { class: "card__media" }, [cover ? makeImg(cover, i === 0) : el("div", { class: "ph" })]);
+      var media = el("div", { class: "card__media" }, [cover ? makeImg(cover, i === 0, true) : el("div", { class: "ph" })]);
       grid.appendChild(
         el("li", {}, [
           el("a", { href: "evidence.html?c=" + encodeURIComponent(x.slug) }, [

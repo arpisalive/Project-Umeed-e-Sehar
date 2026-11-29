@@ -25,6 +25,7 @@ window.evidenceData = {
       photos: [
         {
           src: "assets/receipts/receipt-2026-10-25-snacks.webp",
+          thumb: "assets/receipts/receipt-2026-10-25-snacks-thumb.webp",
           alt: "Redacted Punjab Cash and Carry receipt dated 25 October 2026 totalling Rs. 4,195 for snacks, biscuits, and mango juice",
           caption: "Punjab Cash & Carry receipt — Rs. 4,195 (cardholder name and card details redacted).",
           width: 576,
@@ -58,6 +59,7 @@ window.evidenceData = {
       photos: [
         {
           src: "assets/receipts/receipt-2026-10-16-imtiaz.webp",
+          thumb: "assets/receipts/receipt-2026-10-16-imtiaz-thumb.webp",
           alt: "Redacted Imtiaz store receipt dated 16 October 2026 totalling Rs. 7,548 for snacks, juices, cakes, and paper cups",
           caption: "Imtiaz store receipt — Rs. 7,548 (rotated upright; cashier details redacted).",
           width: 576,

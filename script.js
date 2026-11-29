@@ -163,12 +163,12 @@
       var ph = (item.photos || [])[0];
       if (ph) {
         var im = doc.createElement("img");
-        im.src = String(ph.src || "").replace(/^\/+/, "");
+        im.src = String(ph.thumb || ph.src || "").replace(/^\/+/, "");
         im.alt = ph.alt || "";
         im.loading = "lazy";
         im.decoding = "async";
-        im.width = ph.width || 800;
-        im.height = ph.height || 600;
+        im.width = ph.thumb ? 640 : ph.width || 800;
+        im.height = ph.thumb ? 480 : ph.height || 600;
         media.appendChild(im);
       } else {
         var stub = doc.createElement("div");
