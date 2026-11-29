@@ -1,20 +1,79 @@
 [build]
+  command = "node tests/run-tests.mjs"
   publish = "."
   functions = "netlify/functions"
 
-# Keep source/test folders from being served as public web pages
+# Keep source, test, config, and internal folders from being served publicly
 [[redirects]]
   from = "/apps-script/*"
   to = "/404.html"
   status = 404
   force = true
+
 [[redirects]]
   from = "/tests/*"
   to = "/404.html"
   status = 404
   force = true
+
 [[redirects]]
   from = "/netlify/*"
   to = "/404.html"
   status = 404
   force = true
+
+[[redirects]]
+  from = "/.github/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/package.json"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/package-lock.json"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/netlify.toml"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/MAINTAINING.md"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/STAGE-RUNBOOK.md"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/README.txt"
+  to = "/404.html"
+  status = 404
+  force = true
+
+# Baseline security headers for static pages
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000, stale-while-revalidate=86400"
