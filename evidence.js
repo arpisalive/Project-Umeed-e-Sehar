@@ -34,15 +34,17 @@
     return String(p || "").replace(/^\/+/, "");
   }
 
-  function makeImg(p) {
-    return el("img", {
+  function makeImg(p, eager) {
+    var attrs = {
       src: relSrc(p.src),
       alt: p.alt || "",
-      loading: "lazy",
+      loading: eager ? "eager" : "lazy",
       decoding: "async",
       width: String(p.width || 800),
       height: String(p.height || 600),
-    });
+    };
+    if (eager) attrs.fetchpriority = "high";
+    return el("img", attrs);
   }
 
   var slug = new URLSearchParams(location.search).get("c");
@@ -175,9 +177,9 @@
     var grid = el("ul", { class: "cards" });
     collections.forEach(function (x, i) {
       var cover = (x.photos || [])[0];
-      var media = el("div", { class: "card__media" }, [cover ? makeImg(cover) : el("div", { class: "ph" })]);
+      var media = el("div", { class: "card__media" }, [cover ? makeImg(cover, i === 0) : el("div", { class: "ph" })]);
       grid.appendChild(
-        el("li", { class: "rv", style: "--d:" + (i % 3) * 0.08 + "s" }, [
+        el("li", {}, [
           el("a", { href: "evidence.html?c=" + encodeURIComponent(x.slug) }, [
             media,
             el("h2", { text: x.title }),
@@ -192,7 +194,7 @@
 
   view.appendChild(
     el("p", {
-      class: "note pledge rv",
+      class: "note pledge",
       text: "We never publish children\u2019s names or identity documents, and every receipt is redacted to protect personal privacy.",
     })
   );

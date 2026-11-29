@@ -865,9 +865,9 @@ button.stage__pill:hover { border-color: var(--sun); }
 .stage__main {
   flex: 1;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  padding: clamp(28px, 6vw, 64px) var(--gutter);
+  padding: clamp(36px, 11vh, 118px) var(--gutter) clamp(28px, 5vw, 56px);
 }
 .stage__box {
   width: min(1000px, 100%);
@@ -951,14 +951,14 @@ button.stage__pill:hover { border-color: var(--sun); }
 }
 .stage__latest {
   margin: 2rem auto 0;
-  min-height: 2.3rem;
+  min-height: 3.4rem;
   font-family: var(--font-display);
   font-size: clamp(1.2rem, 2.5vw, 1.65rem);
   color: var(--soft);
 }
 .stage__note {
   margin: 1rem auto 0;
-  min-height: 3.1rem;
+  min-height: 4.8rem;
   font-size: 0.86rem;
   color: var(--muted);
   max-width: 44rem;

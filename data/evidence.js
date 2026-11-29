@@ -24,14 +24,14 @@ window.evidenceData = {
       },
       photos: [
         {
-          src: "assets/receipts/receipt-2026-10-25-snacks.jpg",
+          src: "assets/receipts/receipt-2026-10-25-snacks.webp",
           alt: "Redacted Punjab Cash and Carry receipt dated 25 October 2026 totalling Rs. 4,195 for snacks, biscuits, and mango juice",
           caption: "Punjab Cash & Carry receipt — Rs. 4,195 (cardholder name and card details redacted).",
           width: 576,
           height: 1024,
         },
         {
-          src: "assets/receipts/receipt-2026-10-25-cups.jpg",
+          src: "assets/receipts/receipt-2026-10-25-cups.webp",
           alt: "Redacted Punjab Cash and Carry receipt dated 25 October 2026 totalling Rs. 561 for disposable glasses",
           caption: "Punjab Cash & Carry receipt — Rs. 561 for disposable glasses (payment slip redacted).",
           width: 576,
@@ -39,8 +39,8 @@ window.evidenceData = {
         },
       ],
       documents: [
-        { label: "Store receipt 1 — 25 Oct 2026, Rs. 4,195 (redacted)", url: "assets/receipts/receipt-2026-10-25-snacks.jpg" },
-        { label: "Store receipt 2 — 25 Oct 2026, Rs. 561 (redacted)", url: "assets/receipts/receipt-2026-10-25-cups.jpg" },
+        { label: "Store receipt 1 — 25 Oct 2026, Rs. 4,195 (redacted)", url: "assets/receipts/receipt-2026-10-25-snacks.webp" },
+        { label: "Store receipt 2 — 25 Oct 2026, Rs. 561 (redacted)", url: "assets/receipts/receipt-2026-10-25-cups.webp" },
       ],
     },
     {
@@ -57,7 +57,7 @@ window.evidenceData = {
       },
       photos: [
         {
-          src: "assets/receipts/receipt-2026-10-16-imtiaz.jpg",
+          src: "assets/receipts/receipt-2026-10-16-imtiaz.webp",
           alt: "Redacted Imtiaz store receipt dated 16 October 2026 totalling Rs. 7,548 for snacks, juices, cakes, and paper cups",
           caption: "Imtiaz store receipt — Rs. 7,548 (rotated upright; cashier details redacted).",
           width: 576,
@@ -65,7 +65,7 @@ window.evidenceData = {
         },
       ],
       documents: [
-        { label: "Store receipt — 16 Oct 2026, Rs. 7,548 (redacted)", url: "assets/receipts/receipt-2026-10-16-imtiaz.jpg" },
+        { label: "Store receipt — 16 Oct 2026, Rs. 7,548 (redacted)", url: "assets/receipts/receipt-2026-10-16-imtiaz.webp" },
       ],
     },
   ],
