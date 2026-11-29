@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Live Counter | Umeed-e-Sehar</title>
+  <meta name="description" content="Live donation counter for Umeed-e-Sehar presentations and events.">
+  <link rel="canonical" href="https://umeedeseharpakistan.netlify.app/live.html">
+  <meta name="theme-color" content="#0F4A2B">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600&display=swap"></noscript>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="stage">
+  <a class="skip" href="#stageMain">Skip to live counter</a>
+
+  <header class="stage__top">
+    <a class="brand" href="index.html" aria-label="Back to Umeed-e-Sehar website">
+      <img src="assets/logo-mark-sm.webp" width="90" height="100" alt="">
+      <span>Umeed<i>-e-</i>Sehar</span>
+    </a>
+    <div class="stage__controls">
+      <span class="stage__pill" id="stageHealth" role="status" aria-live="polite">
+        <span class="dot" id="stageDot" aria-hidden="true"></span>
+        <span id="stageHealthText">Connecting&hellip;</span>
+      </span>
+      <button class="stage__pill" id="resumeFast" type="button" hidden>Resume 3s polling</button>
+      <button class="stage__pill" id="themeToggle" type="button" aria-pressed="false">Dark view</button>
+    </div>
+  </header>
+
+  <main class="stage__main" id="stageMain">
+    <div class="stage__box">
+      <p class="stage__eyebrow">Live Impact &middot; Umeed-e-Sehar</p>
+      <p class="stage__num" id="stageRaised" aria-live="polite">Rs. 0</p>
+      <p class="stage__goal">raised of our <span id="stageGoal">Rs. 0</span> goal</p>
+      <div class="stage__bar" role="progressbar" aria-label="Progress toward fundraising goal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="stageMeter">
+        <i id="stageBar"></i>
+      </div>
+      <div class="stage__stats">
+        <span id="stagePct">0% reached</span>
+        <span aria-hidden="true">&middot;</span>
+        <span id="stageRem">Rs. 0 to go</span>
+      </div>
+      <p class="stage__latest" id="stageLatest"></p>
+      <p class="stage__note" id="stageNote">Updated automatically from donation email notifications (not verified directly with NayaPay; refunds are skipped, not subtracted).</p>
+    </div>
+  </main>
+
+  <footer class="stage__foot">
+    <div class="stage__give">
+      <img class="stage__qr" id="stageQr" src="assets/qr-code.webp" width="360" height="360" alt="NayaPay QR code for donating to Umeed-e-Sehar">
+      <div>
+        <div>Donate via <span id="stageMethod">NayaPay</span> &middot; <span id="stageAccName"></span></div>
+        <b id="stageAccId"></b>
+      </div>
+    </div>
+    <div>
+      <a class="link" href="index.html">Main website &rarr;</a>
+    </div>
+  </footer>
+
+  <div class="stage__toast" id="stageToast" role="status" aria-live="polite"></div>
+
+  <script src="data/project.js"></script>
+  <script src="stage.js"></script>
+</body>
+</html>
