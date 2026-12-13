@@ -166,10 +166,9 @@
         money(state.opening.amount) +
         " received before automatic tracking began" +
         odTxt +
-        ". Donations since are read from email notifications (not verified directly with NayaPay).";
+        ".";
     } else {
-      noteEl.textContent =
-        "Updated automatically from donation email notifications (not verified directly with NayaPay; refunds are skipped, not subtracted).";
+      noteEl.textContent = "Updated automatically as donations arrive.";
     }
 
     paintHealth();

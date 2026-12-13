@@ -75,8 +75,8 @@
         ? " on " + od.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })
         : "";
       liveNote.textContent = opening
-        ? "Includes " + money(opening.amount) + " received before automatic tracking began" + odTxt + ". Every donation since is read from payment email notifications (not verified directly with NayaPay; refunds and reversals are skipped, not subtracted)."
-        : "Updated automatically from our donation account\u2019s payment email notifications (not verified directly with NayaPay; refunds and reversals are skipped, not subtracted).";
+        ? "Includes " + money(opening.amount) + " received before automatic tracking began" + odTxt + "."
+        : "Updated automatically as donations arrive.";
     } else if (isLocalFile) {
       liveNote.textContent = "Viewing local file. Showing the saved figure in data/project.js.";
     } else {

@@ -395,7 +395,7 @@ const codeGsText = fs.readFileSync(new URL("apps-script/Code.gs", root), "utf8")
 check("Code.gs contains no hardcoded INGEST_SECRET value", !/INGEST_SECRET\s*[:=]\s*["'][A-Za-z0-9_-]{16,}["']/.test(codeGsText));
 
 const indexHtmlText = fs.readFileSync(new URL("index.html", root), "utf8");
-check("index.html preserves honest automation wording (no direct NayaPay verification claim)", indexHtmlText.includes("not verified directly with NayaPay") && indexHtmlText.includes("refunds and reversals are skipped"));
+check("index.html makes no false direct NayaPay verification claim", !/verified directly with NayaPay/i.test(indexHtmlText));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -13,7 +13,7 @@ window.projectData = {
   totalRaised: 30312,
 
   /* Fundraising goal in Rupees (includes everything raised so far). */
-  fundraisingGoal: 100000,
+  fundraisingGoal: 200000,
 
   /* How supporters donate */
   payment: {
