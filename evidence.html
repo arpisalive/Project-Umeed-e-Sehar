@@ -15,7 +15,7 @@
   <meta name="theme-color" content="#0F4A2B">
   <link rel="icon" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <link rel="preload" as="image" href="assets/receipts/receipt-2026-10-25-snacks-thumb.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/receipts/receipt-2026-12-20-heaters-thumb.webp" fetchpriority="high">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" media="print" onload="this.media='all'">
@@ -48,14 +48,15 @@
     </div>
   </main>
 
-  <dialog id="lb" class="lb" aria-label="Photo viewer">
-    <button class="lb__x" id="lbX" type="button" aria-label="Close photo viewer">&times;</button>
-    <button class="lb__p" id="lbP" type="button" aria-label="Previous photo">&lsaquo;</button>
+  <dialog id="lb" class="lb" aria-label="Receipt and photo viewer">
+    <button class="lb__x" id="lbX" type="button" aria-label="Close viewer">&times;</button>
+    <button class="lb__p" id="lbP" type="button" aria-label="Previous image">&lsaquo;</button>
     <figure>
       <img id="lbImg" alt="">
       <figcaption id="lbCap"></figcaption>
+      <a class="lb__open" id="lbOpen" href="#" target="_blank" rel="noopener noreferrer">Open full-size receipt &#8599;</a>
     </figure>
-    <button class="lb__n" id="lbN" type="button" aria-label="Next photo">&rsaquo;</button>
+    <button class="lb__n" id="lbN" type="button" aria-label="Next image">&rsaquo;</button>
   </dialog>
 
   <footer class="foot">

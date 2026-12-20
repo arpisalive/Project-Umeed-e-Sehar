@@ -339,6 +339,20 @@ const longWrap = sadaPayWrapped.replace("218949956029", "2189499560291234");
 const rLong = parse(longWrap);
 check("parser: 36-char wrapped ID (16 digits on line 2) accepted without swallowing ADDITIONAL", rLong.ok && rLong.tx.txId === "SADAPKKA2026112113952189499560291234");
 
+// Real 6-digit IBFT Transaction IDs (18 Dec Rs. 50,000 & 13 Dec Rs. 10,000 format!)
+const ibft50k = "You got Rs. 50,000 from Sample Donor Amount Received Rs. 50,000 TRANSACTION DETAILS Transaction ID 482910 ADDITIONAL INFORMATION";
+const rIbft1 = sandbox.parseNayaPay(ibft50k, new Date("2026-12-18T07:46:00Z"));
+const rIbft2 = sandbox.parseNayaPay(ibft50k, new Date("2026-12-19T07:46:00Z"));
+check(
+  "parser: 6-digit IBFT Transaction ID accepted and date-qualified without cross-day collision",
+  rIbft1.ok &&
+    rIbft1.tx.amount === 50000 &&
+    rIbft1.tx.txId === "20261218-482910" &&
+    rIbft2.ok &&
+    rIbft2.tx.txId === "20261219-482910" &&
+    validate(rIbft1.tx, Date.UTC(2026, 11, 21)).ok
+);
+
 // Header-spoofing sender rejection
 check("sender: rejects multi-address spoofing", !sandbox.isNayaPaySender("evil@attacker.com <service@nayapay.com>") && !sandbox.isNayaPaySender("service@nayapay.com, evil@attacker.com"));
 
@@ -396,6 +410,23 @@ check("Code.gs contains no hardcoded INGEST_SECRET value", !/INGEST_SECRET\s*[:=
 
 const indexHtmlText = fs.readFileSync(new URL("index.html", root), "utf8");
 check("index.html makes no false direct NayaPay verification claim", !/verified directly with NayaPay/i.test(indexHtmlText));
+
+// Verify every evidence receipt image & document referenced in data/evidence.js exists on disk
+const evCtx = { window: {} };
+vm.createContext(evCtx);
+vm.runInContext(fs.readFileSync(new URL("data/evidence.js", root), "utf8"), evCtx);
+const evCols = (evCtx.window.evidenceData && evCtx.window.evidenceData.collections) || [];
+let allEvidenceFilesExist = evCols.length >= 8;
+for (const c of evCols) {
+  for (const ph of c.photos || []) {
+    if (!fs.existsSync(new URL(ph.src, root))) { allEvidenceFilesExist = false; console.log("  MISSING PHOTO:", ph.src); }
+    if (ph.thumb && !fs.existsSync(new URL(ph.thumb, root))) { allEvidenceFilesExist = false; console.log("  MISSING THUMB:", ph.thumb); }
+  }
+  for (const doc of c.documents || []) {
+    if (!fs.existsSync(new URL(doc.url, root))) { allEvidenceFilesExist = false; console.log("  MISSING DOC:", doc.url); }
+  }
+}
+check("all 8 evidence reports and every receipt photo/thumb/document exist on disk", allEvidenceFilesExist);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

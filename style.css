@@ -746,7 +746,8 @@ h1, h2, h3 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 10px 16px;
   padding: 14px 0;
   border-bottom: 1px solid var(--line);
 }
@@ -758,6 +759,104 @@ h1, h2, h3 {
   padding-bottom: 2px;
 }
 .docs a:hover { border-bottom-color: var(--forest); }
+.doc__acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.doc__btn {
+  min-height: 36px;
+  padding: 0 12px;
+  background: var(--sage);
+  color: var(--forest);
+  border: 1px solid var(--sage-line);
+  border-radius: 2px;
+  font: 600 0.84rem/1 var(--font-body);
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+.doc__btn:hover { background: var(--forest); color: var(--paper); border-color: var(--forest); }
+.doc__open { font-size: 0.86rem; }
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 1.6rem;
+}
+.filter-btn {
+  min-height: 40px;
+  padding: 0 14px;
+  background: transparent;
+  color: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  font: 500 0.88rem/1 var(--font-body);
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+.filter-btn:hover { border-color: var(--forest); color: var(--forest); }
+.filter-btn--on {
+  background: var(--forest);
+  color: var(--paper);
+  border-color: var(--forest);
+}
+.filter-btn--on:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+.proj-pill {
+  display: inline-block;
+  margin-top: 0.95rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--forest);
+  background: var(--sage);
+  border: 1px solid var(--sage-line);
+  padding: 3px 8px;
+  border-radius: 2px;
+}
+.proj-pill--p2 {
+  color: var(--ink);
+  background: var(--paper-2);
+  border-color: var(--sun-ink);
+}
+.cards .proj-pill + h2 { margin-top: 0.5rem; }
+.report-badge { margin: 1.2rem 0 0.2rem; }
+.report-badge .proj-pill { margin-top: 0; }
+
+.cap-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 0.55em;
+}
+.cap-row .cap { margin: 0; }
+.cap__link {
+  align-self: flex-start;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--forest);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(15, 74, 43, 0.35);
+}
+.cap__link:hover { border-bottom-color: var(--forest); }
+
+.lb__open {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgba(251, 250, 247, 0.4);
+  border-radius: 2px;
+  color: var(--paper);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.lb__open:hover { background: rgba(255, 255, 255, 0.14); border-color: var(--paper); }
 
 .lb {
   border: 0;

@@ -177,6 +177,13 @@
       }
       a.appendChild(media);
 
+      if (item.projectLabel) {
+        var tag = doc.createElement("span");
+        tag.className = item.project === "project-2" ? "proj-pill proj-pill--p2" : "proj-pill";
+        tag.textContent = item.projectLabel;
+        a.appendChild(tag);
+      }
+
       var h = doc.createElement("h2");
       h.textContent = item.title;
       a.appendChild(h);

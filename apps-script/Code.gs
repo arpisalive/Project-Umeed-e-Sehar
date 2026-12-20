@@ -8,7 +8,7 @@
 var CONFIG = {
   INGEST_URL: "https://umeedeseharpakistan.netlify.app/.netlify/functions/ingest",
   TOTALS_URL: "https://umeedeseharpakistan.netlify.app/.netlify/functions/totals?stage=1",
-  GMAIL_QUERY: "from:service@nayapay.com newer_than:2d",
+  GMAIL_QUERY: "from:service@nayapay.com newer_than:1d",
   GMAIL_QUERY_DEMO: "from:service@nayapay.com newer_than:1h",
   DEMO_DEFAULT_MINUTES: 35,
   DEMO_MAX_MINUTES: 45,
@@ -52,9 +52,9 @@ function parseNayaPay(text, receivedAt) {
     return { ok: false, reason: "amount_mismatch" };
   }
 
-  // Transaction ID: 10-64 alphanumeric chars (e.g. 26-digit Raast, 26-char TMICFBPK...,
-  // or 32-char SADAPKKA... wrapped across two visual lines).
-  var id = t.match(/Transaction ID\s*:?\s*([A-Za-z0-9]{8,64})(?:\s+([A-Za-z0-9]{2,32}))?/i);
+  // Transaction ID: 6-64 chars — covers 6-digit IBFT/1Link STANs, 21-26 digit Raast IDs,
+  // and 32+ char wrapped alphanumeric bank IDs (e.g. SADAPKKA... across two visual lines).
+  var id = t.match(/Transaction ID\s*:?\s*([A-Za-z0-9_-]{6,64})(?:\s+([A-Za-z0-9]{2,32}))?/i);
   if (!id) return { ok: false, reason: "no_transaction_id" };
 
   var part1 = id[1];
@@ -70,11 +70,17 @@ function parseNayaPay(text, receivedAt) {
     txId = part1 + part2;
   }
 
-  if (txId.length < 10 || txId.length > 64 || !/[0-9]{4,}/.test(txId)) {
+  if (txId.length < 6 || txId.length > 64 || !/[0-9]{4,}/.test(txId)) {
     return { ok: false, reason: "no_transaction_id" };
   }
 
-  var when = receivedAt instanceof Date && !isNaN(receivedAt.getTime()) ? receivedAt : new Date();
+  var when = receivedAt && typeof receivedAt.getTime === "function" && !isNaN(receivedAt.getTime()) ? receivedAt : new Date();
+  // Qualify short 6-9 char IBFT IDs with the UTC date (YYYYMMDD-<id>) so recycled STANs across days never collide.
+  if (txId.length < 10) {
+    var ymd = when.toISOString().slice(0, 10).replace(/-/g, "");
+    txId = ymd + "-" + txId;
+  }
+
   return {
     ok: true,
     tx: {
@@ -162,11 +168,14 @@ function scanInboxOnce_(props, secret, query) {
   for (var i = 0; i < done.length; i++) doneMap[done[i]] = true;
 
   var threads = GmailApp.search(query, 0, 50);
+  if (!threads.length) return 0;
+  // Batch-fetch all messages in 1 Gmail API call instead of N separate calls (prevents daily quota exhaustion!)
+  var messageGroups = GmailApp.getMessagesForThreads(threads);
   var newCount = 0;
   var changedDone = false;
 
-  threads.forEach(function (th) {
-    th.getMessages().forEach(function (m) {
+  messageGroups.forEach(function (msgs) {
+    msgs.forEach(function (m) {
       var mid = m.getId();
       if (doneMap[mid]) return;
 
@@ -413,9 +422,17 @@ function preflight() {
     isNayaPaySender("NayaPay <service@nayapay.com>") &&
     !isNayaPaySender("NayaPay <fake@gmail.com>") &&
     !isNayaPaySender("evil@x.com <service@nayapay.com>");
-  var sampleIn = parseNayaPay("You got Rs. 500 from Test Amount Received Rs. 500 Transaction ID SADAPKKA202611211395 218949956029 ADDITIONAL INFORMATION", new Date());
-  var sampleOut = parseNayaPay("You sent Rs. 500 to Test Amount Sent Rs. 500 Transaction ID 6ad0c2472f0f1f120286aa48", new Date());
-  var parserOk = sampleIn.ok && sampleIn.tx.amount === 500 && sampleIn.tx.txId === "SADAPKKA202611211395218949956029" && !sampleOut.ok;
+  var sampleIn = parseNayaPay("You got Rs. 500 from Test Amount Received Rs. 500 Transaction ID SADAPKKA202611211395 218949956029 ADDITIONAL INFORMATION", new Date("2026-12-18T07:46:00Z"));
+  var sampleIbft = parseNayaPay("You got Rs. 50,000 from Test Amount Received Rs. 50,000 TRANSACTION DETAILS Transaction ID 123456 ADDITIONAL INFORMATION", new Date("2026-12-18T07:46:00Z"));
+  var sampleOut = parseNayaPay("You sent Rs. 500 to Test Amount Sent Rs. 500 Transaction ID 6ad0c2472f0f1f120286aa48", new Date("2026-12-18T07:46:00Z"));
+  var parserOk =
+    sampleIn.ok &&
+    sampleIn.tx.amount === 500 &&
+    sampleIn.tx.txId === "SADAPKKA202611211395218949956029" &&
+    sampleIbft.ok &&
+    sampleIbft.tx.amount === 50000 &&
+    sampleIbft.tx.txId === "20261218-123456" &&
+    !sampleOut.ok;
   row(senderOk && parserOk, "Sender filter & parser", senderOk && parserOk ? "Passed all internal safety checks" : "Internal check failed");
 
   console.log(allPass ? "\nRESULT: ALL CHECKS PASSED — READY." : "\nRESULT: ACTION NEEDED — FIX THE FAIL ITEM(S) ABOVE.");
@@ -428,7 +445,7 @@ function preflight() {
  * Uses a clearly marked "manual-" ID prefix so reconcile CSV labels it honestly.
  * Example: recordDonationManually(500, "stage-backup-1")
  */
-function recordDonationManually(amount, reference) {
+function recordDonationManually(amount, reference, dateIso) {
   var amt = Number(amount);
   if (!isFinite(amt) || amt <= 0 || amt > 10000000) {
     throw new Error("Enter a valid positive rupee amount (e.g. 500).");
@@ -439,8 +456,10 @@ function recordDonationManually(amount, reference) {
   }
   var secret = PropertiesService.getScriptProperties().getProperty("INGEST_SECRET");
   if (!secret) throw new Error("Run setup() first.");
-  var today = Utilities.formatDate(new Date(), "UTC", "yyyyMMdd");
-  var txId = "manual-" + today + "-" + cleanRef;
+  var when = dateIso ? new Date(dateIso) : new Date();
+  if (isNaN(when.getTime())) throw new Error("Invalid dateIso.");
+  var stamp = Utilities.formatDate(when, "UTC", "yyyyMMdd");
+  var txId = "manual-" + stamp + "-" + cleanRef;
   var res = UrlFetchApp.fetch(CONFIG.INGEST_URL, {
     method: "post",
     contentType: "application/json",
@@ -451,10 +470,55 @@ function recordDonationManually(amount, reference) {
       amount: Math.round(amt * 100) / 100,
       type: "credit",
       status: "success",
-      receivedAt: new Date().toISOString(),
+      receivedAt: when.toISOString(),
     }),
   });
   console.log("Manual entry (" + txId + "): HTTP " + res.getResponseCode() + " " + res.getContentText());
+}
+
+/* ---------------- SAFE REDACTED AUDIT OF GMAIL DONATIONS (READ-ONLY) ---------------- */
+/* Inspects NayaPay emails since 2026/11/20 and searches for any 50,000 email without
+   printing donor names, phone numbers, or secrets. Sends NOTHING to the website. */
+function auditMissingDonations() {
+  var props = PropertiesService.getScriptProperties();
+  var done = JSON.parse(props.getProperty("DONE_IDS") || "[]");
+  var doneMap = {};
+  for (var i = 0; i < done.length; i++) doneMap[done[i]] = true;
+
+  var npThreads = GmailApp.search("from:service@nayapay.com after:2026/11/20", 0, 100);
+  var groups = npThreads.length ? GmailApp.getMessagesForThreads(npThreads) : [];
+  console.log("=== NAYAPAY EMAILS AFTER 2026/11/20 (" + npThreads.length + " threads) ===");
+  var parsedSum = 0;
+  var parsedCount = 0;
+  groups.forEach(function (msgs) {
+    msgs.forEach(function (m) {
+      var fromOk = isNayaPaySender(m.getFrom());
+      var subj = String(m.getSubject() || "");
+      var redactedSubj = subj.replace(/\b(from|to)\s+.+$/i, "$1 <REDACTED>");
+      var p = parseNayaPay(emailText(m), m.getDate());
+      var isDone = Boolean(doneMap[m.getId()]);
+      if (p.ok) {
+        parsedSum += p.tx.amount;
+        parsedCount++;
+        console.log("OK   | " + m.getDate().toISOString().slice(0, 16) + " | Rs. " + p.tx.amount + " | idLen=" + p.tx.txId.length + " | done=" + isDone + " | " + redactedSubj);
+      } else if (!/outgoing_transfer/i.test(p.reason)) {
+        console.log("SKIP | " + m.getDate().toISOString().slice(0, 16) + " | fromOk=" + fromOk + " | reason=" + p.reason + " | done=" + isDone + " | " + redactedSubj);
+      }
+    });
+  });
+  console.log("TOTAL PARSED INCOMING NAYAPAY AFTER 2026/11/20: " + parsedCount + " donations = Rs. " + parsedSum);
+
+  var bigThreads = GmailApp.search("in:anywhere (50,000 OR 50000) after:2026/12/10", 0, 20);
+  var bigGroups = bigThreads.length ? GmailApp.getMessagesForThreads(bigThreads) : [];
+  console.log("\n=== SEARCH FOR 50,000 / 50000 AFTER 2026/12/10 (" + bigThreads.length + " threads) ===");
+  bigGroups.forEach(function (msgs) {
+    msgs.forEach(function (m) {
+      var senderDomain = String(m.getFrom() || "").replace(/^.*@/, "@").replace(/>.*$/, "");
+      var redactedSubj = String(m.getSubject() || "").replace(/\b(from|to)\s+.+$/i, "$1 <REDACTED>").slice(0, 80);
+      var p = parseNayaPay(emailText(m), m.getDate());
+      console.log("HIT  | " + m.getDate().toISOString().slice(0, 16) + " | " + senderDomain + " | parse=" + (p.ok ? ("OK Rs." + p.tx.amount) : p.reason) + " | " + redactedSubj);
+    });
+  });
 }
 
 /* ---------------- ONE-TIME OPENING BALANCE ---------------- */

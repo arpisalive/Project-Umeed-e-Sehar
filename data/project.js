@@ -10,7 +10,7 @@
 window.projectData = {
   /* Fallback total shown ONLY if the live backend is unreachable or opened from Finder.
      The live site automatically replaces this with the real server total. */
-  totalRaised: 30312,
+  totalRaised: 190824,
 
   /* Fundraising goal in Rupees (includes everything raised so far). */
   fundraisingGoal: 200000,
